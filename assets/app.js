@@ -130,6 +130,7 @@
   /* ---------------- HOME ---------------- */
   const gstate = { kind: 'brand' };
   let closeDrop = () => {};
+  const ALL_TAGS = [...new Set(G.findings.flatMap(f => f.tags || []))].sort(() => .5 - Math.random());
   function home() {
     const collage = brand => `
       <div class="stack-head">${brand === 'hal' ? '<img src="brand/hal-logo.svg" alt="Holland America Line" class="sh-hal">' : '<img src="brand/logo-sbn.svg" alt="Seabourn" class="sh-sbn">'}</div>
@@ -142,14 +143,16 @@
     <section class="hero" id="hero">
       <img class="hero-img" src="brand/hero-ships.jpg" alt="A Holland America Line ship and a Seabourn ship under way at sea">
       <div class="hero-in wrap">
-        <h1>Digital Experience Benchmarks</h1>
+        <h1><span class="nw">Digital Experience</span><br class="dk"> Benchmarks</h1>
         <div class="finder">
           ${SEARCH_ICON}
-          <input id="homeSearch" type="search" placeholder="Search a pattern, brand or problem" autocomplete="off" aria-label="Search the benchmarks">
+          <input id="homeSearch" type="search" autocomplete="off" aria-label="Search a pattern, brand or problem">
+          <span class="ghost" id="ghost" aria-hidden="true"><span class="gt"></span><i></i></span>
           <div class="drop" id="drop"></div>
         </div>
-        <div class="quick">${['filters', 'sticky booking', 'running total', 'story cards', 'dashboard', '3D tour', 'map', 'upsell'].map(t => `<button data-q="${t}">${t}</button>`).join('')}</div>
+        <div class="quick marquee"><div class="mq-track">${[0, 1].map(k => ALL_TAGS.map(t => `<button data-q="${esc(t)}"${k ? ' tabindex="-1" aria-hidden="true"' : ''}>${esc(t)}</button>`).join('')).join('')}</div></div>
       </div>
+      <button class="to-concepts" id="toConcepts">${icon('02')}View concept explorations</button>
       <button class="cue" id="cue" aria-label="Scroll to experience areas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
     </section>
 
@@ -208,6 +211,7 @@
       deck.scrollBy({ left: +b.dataset.dir * step * 2, behavior: 'smooth' });
     }));
     deck.addEventListener('scroll', syncNav, { passive: true });
+    $('#toConcepts').addEventListener('click', () => scrollTo({ top: $('#gallery').getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }));
     $('#cue').addEventListener('click', () => scrollTo({ top: $('#areas').offsetTop, behavior: 'smooth' }));
     syncNav();
 
@@ -228,9 +232,42 @@
           (rs.length > 7 ? `<button class="more" data-q="${esc(q)}">See all results</button>` : '')
         : `<p class="none">Nothing matches “${esc(q)}”. Try a pattern like “filters” or a brand like “Oura”.</p>`;
       drop.classList.add('on');
+      drop.style.maxHeight = Math.max(160, innerHeight - drop.getBoundingClientRect().top - 20) + 'px';
     };
+    drop.addEventListener('wheel', e => {
+      e.preventDefault();
+      drop.scrollTop += e.deltaY;
+    }, { passive: false });
     closeDrop = () => drop.classList.remove('on');
     inp.addEventListener('input', show);
+
+    // typed prompts in the idle state; they stop as soon as the field is focused
+    const ghost = $('#ghost'), gt = $('.gt', ghost);
+    const pick = a => a[Math.floor(Math.random() * a.length)];
+    const SOURCES = [G.principles.map(p => p.title), ALL_TAGS, G.areas.map(a => a.name)];
+    const PROMPTS = Array.from({ length: 24 }, (_, i) => pick(SOURCES[i % 3]).toLowerCase());
+    let gi = 0, gc = 0, gdir = 1, gtimer = null;
+    const typeTick = () => {
+      if (!document.contains(ghost)) return;
+      const t = PROMPTS[gi];
+      gc += gdir;
+      gt.textContent = t.slice(0, gc);
+      let wait = gdir > 0 ? 55 + Math.random() * 60 : 28;
+      if (gdir > 0 && gc >= t.length) { gdir = -1; wait = 1700; }
+      else if (gdir < 0 && gc <= 0) { gdir = 1; gi = (gi + 1) % PROMPTS.length; wait = 380; }
+      gtimer = setTimeout(typeTick, wait);
+    };
+    const stopGhost = () => { clearTimeout(gtimer); gtimer = null; ghost.classList.add('off'); };
+    const startGhost = () => {
+      if (inp.value || gtimer || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        if (!inp.value && !gtimer) { gt.textContent = PROMPTS[0]; ghost.classList.remove('off'); }
+        return;
+      }
+      ghost.classList.remove('off'); gc = 0; gdir = 1; gtimer = setTimeout(typeTick, 600);
+    };
+    inp.addEventListener('focus', stopGhost);
+    inp.addEventListener('blur', () => { if (!inp.value) startGhost(); });
+    startGhost();
     inp.addEventListener('focus', show);
     inp.addEventListener('keydown', e => {
       if (e.key === 'Enter' && inp.value.trim()) openIndex(null, null, inp.value.trim());
@@ -549,6 +586,7 @@
     observe(app);
     if (pendingJump) requestAnimationFrame(jump);
     stageScroll();
+    requestAnimationFrame(fitHero);
   }
   // home stage: area deck rises over the pinned hero; hero blurs, cards turn white once in place
   let stageTick = false;
@@ -573,6 +611,23 @@
   };
   addEventListener('scroll', stageScroll, { passive: true });
   addEventListener('resize', stageScroll);
+
+  // phones: size and place the ships into the space between the tag row and the bottom bar
+  // (ships occupy roughly 31%-88% of the photo's height), so the whole hero fits one screen
+  const fitHero = () => {
+    const hero = document.getElementById('hero'), img = hero && hero.querySelector('.hero-img');
+    if (!img) return;
+    if (innerWidth > 700) { img.removeAttribute('style'); return; }
+    const H = hero.clientHeight, bar = 84;
+    const content = hero.querySelector('.quick').getBoundingClientRect().bottom - hero.getBoundingClientRect().top;
+    const avail = H - content - bar - 12;
+    const ih = Math.max(220, Math.min(1.85 * innerWidth * 941 / 1672, avail / .6));
+    const iw = ih * 1672 / 941;
+    const gap = Math.max(10, (avail - .57 * ih) / 2);
+    img.style.cssText = `top:${Math.round(content + gap - .31 * ih)}px;bottom:auto;width:${Math.round(iw)}px;right:${Math.round(-.025 * iw)}px;left:auto;height:auto`;
+  };
+  addEventListener('resize', fitHero);
+  document.fonts && document.fonts.ready.then(fitHero);
   addEventListener('hashchange', render);
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   render();

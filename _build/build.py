@@ -293,6 +293,23 @@ for f in findings:
 
 # card image overrides, where the first capture reads poorly at thumbnail size
 HERO = {'02.2': '18-279'}
+
+# 02.2 step 1: the board's eagle render came through on black, and the Mexico 68 reference was missing
+for f in findings:
+    if f['num'] != '02.2':
+        continue
+    row = [
+        {'id': 'am-eagle-1989', 'W': 1500, 'H': 843, 'w': 534, 'h': 300, 'kind': 'desktop', 'label': ''},
+        {'id': 'mexico-68', 'W': 1200, 'H': 380, 'w': 947, 'h': 300, 'kind': 'desktop', 'label': 'Same line tradition: Mexico 68 Olympic identity, Lance Wyman'},
+    ]
+    for im in row:
+        im['rw'] = 1
+    f['groups'][0]['rows'] = [row]
+    pos = {1: (0.4, 0.4), 2: (0.17, 0.8)}
+    for c in f['callouts']:
+        if c['n'] in pos:
+            c['img'] = 'am-eagle-1989'
+            c['x'], c['y'] = pos[c['n']]
 from PIL import Image as _Im
 def dims(i):
     with _Im.open(os.path.join(ROOT, 'img', i + '.jpg')) as im:
