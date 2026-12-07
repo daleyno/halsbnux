@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experience Benchmarks · Holland America Line &amp; Seabourn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css?v=15">
+</head>
+<body>
+
+<header class="top" id="top">
+  <a class="home-link" href="#/" aria-label="Experience Benchmarks home">
+    <span class="h-logos">
+      <span class="h-hal"><img class="c" src="brand/hal-logo.svg" alt="Holland America Line"><img class="w" src="brand/hal-logo-white.svg" alt=""></span><i></i>
+      <span class="h-sbn"><img class="c" src="brand/logo-sbn.svg" alt="Seabourn"><img class="w" src="brand/logo-sbn-white.svg" alt=""></span>
+    </span>
+  </a>
+  <nav class="area-nav" id="areaNav" aria-label="Experience areas"></nav>
+  <button class="search-btn" id="openIndex" aria-label="Search and browse">
+    <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 13l5 5" stroke="currentColor" stroke-width="1.6"/></svg>
+    <span>Search</span>
+  </button>
+</header>
+
+<main id="app"></main>
+
+<aside class="index" id="index" aria-hidden="true">
+  <div class="ih">
+    <input class="search" id="search" type="search" placeholder="Search benchmarks, brands, patterns" aria-label="Search the benchmarks" autocomplete="off">
+    <button class="close" id="closeIndex">Close</button>
+  </div>
+  <div class="tabs" role="tablist">
+    <button data-by="area" aria-pressed="true">Experience area</button>
+    <button data-by="problem" aria-pressed="false">Design problem</button>
+    <button data-by="brand" aria-pressed="false">Brand</button>
+  </div>
+  <div class="ib">
+    <div class="keys" id="keys"></div>
+    <div class="results" id="results"></div>
+  </div>
+</aside>
+
+<div class="lb" id="lb" aria-hidden="true">
+  <div class="lh"><span id="lbTitle"></span><button id="lbClose">Close</button></div>
+  <div class="lc fit" id="lbBody"></div>
+  <div class="lf"><button id="lbPrev">← Previous</button><span id="lbFrom"></span><button id="lbNext">Next →</button></div>
+</div>
+
+<script src="data/guide.js?v=15"></script>
+<script src="assets/app.js?v=15"></script>
+</body>
+</html>
