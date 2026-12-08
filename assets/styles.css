@@ -498,3 +498,18 @@ body.over-hero.nav-fill .h-logos i { background: var(--rule); }
   .search-btn { padding: 9px; }
   .search-btn svg { width: 18px; height: 18px; }
 }
+.nav-sep { align-self: center; width: 1px; height: 16px; background: currentColor; opacity: .3; }
+
+/* Concept Explorations shortcut, kept apart from the menu's search and filters */
+.index { grid-template-rows: auto auto 1fr auto; }
+.to-ce { display: flex; align-items: center; gap: 12px; padding: 16px var(--m) calc(16px + env(safe-area-inset-bottom)); background: #022658; color: #fff; font-size: 15px; font-weight: 500; transition: background-color .2s; }
+.to-ce:hover { background: #0a3270; }
+.to-ce svg { width: 18px; height: 18px; fill: currentColor; }
+.to-ce i { margin-left: auto; font-style: normal; transition: transform .3s var(--ease); }
+.to-ce:hover i { transform: translateX(4px); }
+@media (min-width: 701px) {
+  /* sits at the foot of the left rail instead of spanning the menu */
+  .index { grid-template-rows: auto auto 1fr; }
+  .to-ce { position: absolute; left: 0; bottom: 0; width: 280px; padding: 16px 20px 16px var(--m); }
+  .index .keys { padding-bottom: 76px; }
+}

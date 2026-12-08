@@ -26,7 +26,8 @@
     </div></footer>`;
 
   /* ---------------- header ---------------- */
-  $('#areaNav').innerHTML = G.areas.map(a => `<a href="#/area/${a.code}" data-code="${a.code}">${esc(SHORT[a.code])}</a>`).join('');
+  $('#areaNav').innerHTML = G.areas.map(a => `<a href="#/area/${a.code}" data-code="${a.code}">${esc(SHORT[a.code])}</a>`).join('') +
+    `<span class="nav-sep" aria-hidden="true"></span><a href="#/" data-jump="gallery">Concept Explorations</a>`;
   const markNav = code => $$('#areaNav a').forEach(a => a.classList.toggle('on', a.dataset.code === code));
 
   /* ---------------- reveal ---------------- */
@@ -152,7 +153,7 @@
         </div>
         <div class="quick marquee"><div class="mq-track">${[0, 1].map(k => ALL_TAGS.map(t => `<button data-q="${esc(t)}"${k ? ' tabindex="-1" aria-hidden="true"' : ''}>${esc(t)}</button>`).join('')).join('')}</div></div>
       </div>
-      <button class="to-concepts" id="toConcepts">${icon('02')}View concept explorations</button>
+      <button class="to-concepts" id="toConcepts">${icon('02')}View Concept Explorations</button>
       <button class="cue" id="cue" aria-label="Scroll to experience areas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
     </section>
 
@@ -171,7 +172,7 @@
 
     <section class="block wrap" id="gallery">
       <div class="bh">
-        <h2>Concept explorations</h2>
+        <h2>Concept Explorations</h2>
         <div class="seg" data-g="kind"><button data-v="brand">Brand expression</button><button data-v="story">Content &amp; storytelling</button></div>
       </div>
       <div id="collages"></div>
@@ -405,7 +406,7 @@
       </div>
       ${f.seen.length ? `
       <section class="seen">
-        <div class="bh"><h2>In the concept explorations</h2></div>
+        <div class="bh"><h2>In the Concept Explorations</h2></div>
         <div class="mods">${f.seen.map(m => `<a class="mod" href="#/" data-jump="gallery" data-kind="${m.board ? 'brand' : 'story'}">
           <div class="pr"><img loading="lazy" src="${IMG(m.hal)}" alt=""><img loading="lazy" src="${IMG(m.sbn)}" alt=""></div>
           <span>${esc(m.kind)}</span></a>`).join('')}</div>
@@ -529,9 +530,14 @@
     const j = e.target.closest('[data-jump]');
     if (j) {
       e.preventDefault();
+      if (idx.classList.contains('open')) closeIndex();
       pendingJump = j.dataset.jump;
       if (j.dataset.kind) gstate.kind = j.dataset.kind;
-      if (route() === 'home') { home(); observe(app); jump(); } else location.hash = '#/';
+      if (route() === 'home' && !j.dataset.kind) {
+        const el = document.getElementById(pendingJump); pendingJump = null;
+        if (el) requestAnimationFrame(() => scrollTo({ top: el.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }));
+      }
+      else if (route() === 'home') { home(); observe(app); jump(); } else location.hash = '#/';
     }
   });
   const lbClose = () => { lb.classList.remove('open'); lb.setAttribute('aria-hidden', 'true'); };
